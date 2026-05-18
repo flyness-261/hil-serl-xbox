@@ -296,6 +296,9 @@ def main(_):
     # Route for Running Joint Reset
     @webapp.route("/jointreset", methods=["POST"])
     def joint_reset():
+        data = request.json or {}
+        if "joint_angles" in data:
+            robot_server.reset_joint_target = data["joint_angles"]
         robot_server.clear()
         robot_server.reset_joint()
         return "Reset Joint"
