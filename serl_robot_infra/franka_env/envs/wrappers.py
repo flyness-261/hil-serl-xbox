@@ -325,7 +325,100 @@ class XboxIntervention(gym.ActionWrapper):
         if hasattr(self, "controller"):
             self.controller.stop()
         return self.env.close()
-    
+
+
+class XboxTeleopWrapper(gym.ActionWrapper):
+    """
+    Xbox 遥操作包装器（无 RB 门控）
+    摇杆始终控制机械臂，不需要按住RB键激活干预。
+    通过手柄按钮管理 episode 生命周期：
+      A (×)  — 保存当前episode + reset
+      B (○)  — 丢弃当前episode + reset
+      X (□)  — 结束采集
+      Y (△)  — 暂停/恢复
+    """
+
+    def __init__(self, env):
+        super().__init__(env)
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        franka_env_dir = Path(current_dir).parent
+        json_path = os.path.join(franka_env_dir, "xbox", "controller_config.json")
+        self.controller = GamepadController(config_path=json_path)
+        self.controller.start()
+        self._paused = False
+        self._quit_requested = False
+        self._prev_a = False
+        self._prev_b = False
+        self._prev_x = False
+        self._prev_y = False
+
+    def action(self, action: np.ndarray):
+        """摇杆始终控制机器人，无 RB 门控。"""
+        self.controller.update()
+        dx, dy, dz = self.controller.get_deltas()
+        gripper_val = self.controller.gripper_command()
+        expert_action = np.array([dx, dy, dz, 0, 0, 0, gripper_val], dtype=np.float32)
+        return expert_action
+
+    def step(self, action):
+        new_action = self.action(action)
+        obs, rew, done, truncated, info = self.env.step(new_action)
+        info["intervene_action"] = new_action
+        return obs, rew, done, truncated, info
+
+    @property
+    def paused(self):
+        return self._paused
+
+    @paused.setter
+    def paused(self, value):
+        self._paused = value
+
+    @property
+    def quit_requested(self):
+        return self._quit_requested
+
+    def get_episode_buttons(self):
+        """
+        读取 Y/A/B/X 按钮的上升沿事件。
+        返回 dict: {'save': bool, 'discard': bool, 'quit': bool, 'pause': bool}
+        """
+        import pygame
+        buttons = self.controller.controller_config.get("buttons", {})
+        y_btn = buttons.get("y", 3)
+        a_btn = buttons.get("a", 0)
+        b_btn = buttons.get("b", 1)
+        x_btn = buttons.get("x", 2)
+
+        curr_a = self.controller.joystick.get_button(a_btn)
+        curr_b = self.controller.joystick.get_button(b_btn)
+        curr_x = self.controller.joystick.get_button(x_btn)
+        curr_y = self.controller.joystick.get_button(y_btn)
+
+        result = {
+            "save": curr_a and not self._prev_a,
+            "discard": curr_b and not self._prev_b,
+            "quit": curr_x and not self._prev_x,
+            "pause": curr_y and not self._prev_y,
+        }
+
+        self._prev_a = curr_a
+        self._prev_b = curr_b
+        self._prev_x = curr_x
+        self._prev_y = curr_y
+
+        if result["quit"]:
+            self._quit_requested = True
+        if result["pause"]:
+            self._paused = not self._paused
+
+        return result
+
+    def close(self):
+        if hasattr(self, "controller"):
+            self.controller.stop()
+        return self.env.close()
+
 
 class DualSpacemouseIntervention(gym.ActionWrapper):
     def __init__(self, env, action_indices=None, gripper_enabled=True):
