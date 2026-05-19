@@ -55,16 +55,16 @@ from franka_env.utils.rotations import euler_2_quat
 
 FLAGS = flags.FLAGS
 flags.DEFINE_string("robot_server_url", "http://127.0.0.1:5000/", "Franka 服务器 URL")
-flags.DEFINE_string("wrist_cam_serial", "", "腕部 RealSense 相机序列号")
-flags.DEFINE_string("side_cam_serial", "", "第三人称 RealSense 相机序列号")
+flags.DEFINE_string("wrist_cam_serial", "141322252015", "腕部 RealSense 相机序列号")
+flags.DEFINE_string("side_cam_serial", "309122300168", "第三人称 RealSense 相机序列号")
 flags.DEFINE_integer("control_hz", 10, "控制频率 (Hz)")
-flags.DEFINE_integer("camera_fps", 30, "相机采集帧率 (用于 RealSense 初始化)")
-flags.DEFINE_integer("num_episodes", 50, "需要采集的 episode 数量")
+flags.DEFINE_integer("camera_fps", 10, "相机采集帧率 (用于 RealSense 初始化)")
+flags.DEFINE_integer("num_episodes", 30, "需要采集的 episode 数量")
 flags.DEFINE_string("output_dir", "./teleop_data", "输出目录")
-flags.DEFINE_string("task_name", "pickup", "任务名称")
+flags.DEFINE_string("task_name", "pick the object right to left", "任务名称")
 flags.DEFINE_list(
     "reset_joint_angles",
-    [0, -0.785, 0, -2.356, 0, 1.571, 0.785],
+    [0, -1/4 * np.pi, 0, -3/4 * np.pi, 0, 1/2 * np.pi, 1/4 * np.pi],
     "复位关节角度 (弧度)",
 )
 flags.DEFINE_integer("max_episode_steps", 500, "单条 episode 最大步数")
@@ -235,6 +235,7 @@ def main(_):
     )
     env = TeleopFrankaEnv(hz=control_hz, fake_env=False, save_video=False, config=config)
     env = XboxTeleopWrapper(env)
+    teleop_env = env     # 保留 XboxTeleopWrapper 引用，用于直接调用 step()
     env = RelativeFrame(env)
     print("环境初始化完成。")
 
@@ -351,22 +352,24 @@ def main(_):
     try:
         while saved_count < num_episodes:
             # ---- 暂停循环 ----
-            while env.paused:
+            while teleop_env.paused:
                 time.sleep(0.1)
-                env.controller.update()
-                env.get_episode_buttons()
-            if env.quit_requested:
+                teleop_env.controller.update()
+                teleop_env.get_episode_buttons()
+            if teleop_env.quit_requested:
                 break
 
             # ---- 获取控制器动作并执行一步 ----
             # 传零动作，wrapper 内部会读取手柄并替换
+            # 直接调用 XboxTeleopWrapper.step()，绕过 RelativeFrame，
+            # 与 record_success_fail.py 保持一致的模式
             action = np.zeros(7, dtype=np.float32)
-            next_obs, rew, done, truncated, info = env.step(action)
+            next_obs, rew, done, truncated, info = teleop_env.step(action)
             actual_action = info.get("intervene_action", action)
             step_count += 1
 
             # ---- 读取按钮事件 ----
-            buttons = env.get_episode_buttons()
+            buttons = teleop_env.get_episode_buttons()
 
             if buttons["quit"]:
                 print("\n  X 键触发：结束采集")
