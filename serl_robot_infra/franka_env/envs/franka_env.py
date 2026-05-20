@@ -275,6 +275,15 @@ class FrankaEnv(gym.Env):
 
         gripper_action = action[6] * self.action_scale[2]
 
+        # 诊断输出：每 30 帧打印 FrankaEnv 层级收到的动作量
+        if not hasattr(self, '_step_count'):
+            self._step_count = 0
+        if self._step_count % 30 == 0:
+            print(f"[FrankaEnv.step] 收到动作: xyz_delta=({xyz_delta[0]:+.4f}, {xyz_delta[1]:+.4f}, {xyz_delta[2]:+.4f}) "
+                  f"| 缩放后=({xyz_delta[0]*self.action_scale[0]:+.4f}, {xyz_delta[1]*self.action_scale[0]:+.4f}, {xyz_delta[2]*self.action_scale[0]:+.4f}) "
+                  f"| 目标位置: ({self.nextpos[0]:.4f}, {self.nextpos[1]:.4f}, {self.nextpos[2]:.4f})")
+        self._step_count += 1
+
         self._send_gripper_command(gripper_action)
         self._send_pos_command(self.clip_safety_box(self.nextpos))
 

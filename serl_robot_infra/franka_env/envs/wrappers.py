@@ -355,9 +355,24 @@ class XboxTeleopWrapper(gym.ActionWrapper):
     def action(self, action: np.ndarray):
         """摇杆始终控制机器人，无 RB 门控。"""
         self.controller.update()
+        # 诊断：读取摇杆原始数值
+        import pygame
+        try:
+            raw_lx = self.controller.joystick.get_axis(0)
+            raw_ly = self.controller.joystick.get_axis(1)
+            raw_ry = self.controller.joystick.get_axis(
+                self.controller.controller_config.get("axes", {}).get("right_y", 3)
+            )
+        except Exception:
+            raw_lx = raw_ly = raw_ry = -999
         dx, dy, dz = self.controller.get_deltas()
         gripper_val = self.controller.gripper_command()
         expert_action = np.array([dx, dy, dz, 0, 0, 0, gripper_val], dtype=np.float32)
+        # 每 30 帧打印一次原始摇杆值和实际下发的动作
+        if getattr(self, '_action_count', 0) % 30 == 0:
+            print(f"[XboxTeleopWrapper] 摇杆原始值: lx={raw_lx:+.3f} ly={raw_ly:+.3f} ry={raw_ry:+.3f} | "
+                  f"下发动作: dx={dx:+.4f} dy={dy:+.4f} dz={dz:+.4f} | 夹爪: {gripper_val:+.3f}")
+        self._action_count = getattr(self, '_action_count', 0) + 1
         return expert_action
 
     def step(self, action):
