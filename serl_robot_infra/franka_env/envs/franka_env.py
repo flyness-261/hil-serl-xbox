@@ -138,6 +138,7 @@ class FrankaEnv(gym.Env):
         self.random_rz_range = config.RANDOM_RZ_RANGE
         self.hz = hz
         self.joint_reset_cycle = config.JOINT_RESET_PERIOD  # reset the robot joint every 200 cycles
+        self._target_pos = None  # 持久目标位姿，仅由摇杆增量修改，防止重力下沉漂移
 
         self.save_video = save_video
         if self.save_video:
@@ -262,16 +263,20 @@ class FrankaEnv(gym.Env):
         action = np.clip(action, self.action_space.low, self.action_space.high) 
 
         #计算目标位置 采取增量控制：Agent输出的不是绝对坐标，而是"相对于当前位置移动多少"
-        xyz_delta = action[:3] 
+        xyz_delta = action[:3]
 
-        self.nextpos = self.currpos.copy()
-        self.nextpos[:3] = self.nextpos[:3] + xyz_delta * self.action_scale[0] ##进行物理层面缩放，防止机器人动作过大导致危险
+        # 使用持久目标位姿，仅由摇杆增量修改，不再每帧锚定到实际位置
+        # 这样当摇杆不动时，目标位姿保持不变，阻抗控制器会持续拉回目标位置，防止重力下沉漂移
+        if self._target_pos is None:
+            self._target_pos = self.currpos.copy()
 
-        # 计算目标姿态
-        self.nextpos[3:] = (
-            Rotation.from_rotvec(action[3:6] * self.action_scale[1]) #将动作3-5维转换为旋转对象，代表这一步要转多少
-            * Rotation.from_quat(self.currpos[3:]) #将当前机器人的四元数姿态转换为旋转对象
+        self._target_pos[:3] = self._target_pos[:3] + xyz_delta * self.action_scale[0]
+        self._target_pos[3:] = (
+            Rotation.from_rotvec(action[3:6] * self.action_scale[1])
+            * Rotation.from_quat(self._target_pos[3:])
         ).as_quat()
+
+        self.nextpos = self._target_pos.copy()
 
         gripper_action = action[6] * self.action_scale[2]
 
@@ -425,6 +430,7 @@ class FrankaEnv(gym.Env):
         self.curr_path_length = 0
 
         self._update_currpos()
+        self._target_pos = self.currpos.copy()  # 重置持久目标位姿
         obs = self._get_obs()
         self.terminate = False
         return obs, {"succeed": False}
