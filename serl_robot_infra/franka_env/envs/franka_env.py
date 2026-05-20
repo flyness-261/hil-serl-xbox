@@ -138,7 +138,7 @@ class FrankaEnv(gym.Env):
         self.random_rz_range = config.RANDOM_RZ_RANGE
         self.hz = hz
         self.joint_reset_cycle = config.JOINT_RESET_PERIOD  # reset the robot joint every 200 cycles
-        self._target_pos = None  # 持久目标位姿，仅由摇杆增量修改，防止重力下沉漂移
+        self._last_cmd_pos = None  # 上一帧下发的位姿，摇杆不动时维持不变防止重力下沉
 
         self.save_video = save_video
         if self.save_video:
@@ -265,18 +265,24 @@ class FrankaEnv(gym.Env):
         #计算目标位置 采取增量控制：Agent输出的不是绝对坐标，而是"相对于当前位置移动多少"
         xyz_delta = action[:3]
 
-        # 使用持久目标位姿，仅由摇杆增量修改，不再每帧锚定到实际位置
-        # 这样当摇杆不动时，目标位姿保持不变，阻抗控制器会持续拉回目标位置，防止重力下沉漂移
-        if self._target_pos is None:
-            self._target_pos = self.currpos.copy()
+        # 混合策略：摇杆动时从当前实际位置累积增量（防止目标位姿漂移出工作空间），
+        # 摇杆不动时维持上次下发的指令位姿（防止重力下沉）
+        active = np.any(np.abs(xyz_delta) > 1e-6) or np.any(np.abs(action[3:6]) > 1e-6)
 
-        self._target_pos[:3] = self._target_pos[:3] + xyz_delta * self.action_scale[0]
-        self._target_pos[3:] = (
-            Rotation.from_rotvec(action[3:6] * self.action_scale[1])
-            * Rotation.from_quat(self._target_pos[3:])
-        ).as_quat()
-
-        self.nextpos = self._target_pos.copy()
+        if active:
+            # 摇杆活跃：以实际位置为基准 + 增量（每次重锚定，防止无限累积）
+            self.nextpos = self.currpos.copy()
+            self.nextpos[:3] = self.nextpos[:3] + xyz_delta * self.action_scale[0]
+            self.nextpos[3:] = (
+                Rotation.from_rotvec(action[3:6] * self.action_scale[1])
+                * Rotation.from_quat(self.currpos[3:])
+            ).as_quat()
+            self._last_cmd_pos = self.nextpos.copy()
+        elif self._last_cmd_pos is not None:
+            # 摇杆不动：维持上次指令位姿，不被重力拉低
+            self.nextpos = self._last_cmd_pos.copy()
+        else:
+            self.nextpos = self.currpos.copy()
 
         gripper_action = action[6] * self.action_scale[2]
 
@@ -430,7 +436,7 @@ class FrankaEnv(gym.Env):
         self.curr_path_length = 0
 
         self._update_currpos()
-        self._target_pos = self.currpos.copy()  # 重置持久目标位姿
+        self._last_cmd_pos = self.currpos.copy()  # 初始化指令位姿
         obs = self._get_obs()
         self.terminate = False
         return obs, {"succeed": False}
