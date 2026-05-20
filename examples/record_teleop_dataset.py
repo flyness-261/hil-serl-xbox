@@ -376,7 +376,7 @@ def main(_):
             actual_action = info.get("intervene_action", action)
 
             # 诊断输出：每 50 步打印一次手柄实际下发的动作量
-            if step_count % 50 == 0:
+            if step_count % 100 == 0:
                 dx, dy, dz = actual_action[:3]
                 print(f"  [DEBUG] step {step_count}: 手柄动作量 dx={dx:+.4f} dy={dy:+.4f} dz={dz:+.4f} | 夹爪={actual_action[6]:+.4f}")
 

@@ -18,40 +18,61 @@ from franka_env.camera.rs_capture import RSCapture
 from franka_env.utils.rotations import euler_2_quat, quat_2_euler
 #从图像中获取环境信息，通过读取机器人传感器数据获取机器人状态，通过发送指令给机器人控制机器人
 
-class ImageDisplayer(threading.Thread):  #Thread类是python多线程编程的基石，这个类的主要作用是表示和控制一个执行线程(Thread of control)。其
-    # 封装了操作系统的原生线程，并提供了python层面的API来管理线程的生命周期、状态和行为。
-    """继承自threading.Thread的线程类,用于在后台实时显示从相机获取的图像流。避免图像显示阻塞主训练循环，提高效率"""
+class ImageDisplayer(threading.Thread):
+    """后台线程，实时显示相机图像流（优先全分辨率），叠加 FPS 和分辨率信息"""
+
     def __init__(self, queue, name):
-        """
-        Args:
-            queue:一个队列对象，用于接收主线程传入的图像数据
-            name:显示窗口名称
-        """
         threading.Thread.__init__(self)
         self.queue = queue
-        self.daemon = True  # 将此设置为后台线程
+        self.daemon = True
         self.name = name
 
     def run(self):
-        """
-        作用：线程的主循环逻辑
-        输出：显示图像窗口
-        逻辑：
-            不断从队列中取出图像数据 (img_array)。
-            如果收到 None,则退出循环(结束线程)。
-            将图像调整大小为 128x128,并横向拼接 (np.concatenate)。
-            使用 cv2.imshow 显示拼接后的图像帧。
-        """
+        import time
+
+        fps_counter = 0
+        fps_timer = time.time()
+        fps_display = 0.0
+
         while True:
-            img_array = self.queue.get()  # retrieve an image from the queue
-            if img_array is None:  # None is our signal to exit
+            img_array = self.queue.get()
+            if img_array is None:
                 break
 
-            frame = np.concatenate(
-                [cv2.resize(v, (128, 128)) for k, v in img_array.items() if "full" not in k], axis=1
-            )
+            # 优先使用全分辨率帧（_full 后缀），否则回退到观测分辨率
+            full_keys = {k.replace("_full", ""): v for k, v in img_array.items() if k.endswith("_full")}
+            if full_keys:
+                frames = list(full_keys.values())
+                h, w = frames[0].shape[:2]
+                display_h = h
+            else:
+                frames = [v for k, v in img_array.items() if "full" not in k]
+                frames = [cv2.resize(f, (320, 240)) for f in frames]
+                h, w = 240, 320
+                display_h = h
 
-            cv2.imshow(self.name, frame)
+            panel = np.concatenate(frames, axis=1)
+
+            # FPS 计算
+            fps_counter += 1
+            now = time.time()
+            if now - fps_timer >= 1.0:
+                fps_display = fps_counter / (now - fps_timer)
+                fps_counter = 0
+                fps_timer = now
+
+            # 叠加相机名称 / 分辨率 / FPS
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            for i, (cam_name, _) in enumerate(full_keys.items() if full_keys else enumerate(frames)):
+                x0 = i * (panel.shape[1] // max(len(frames), 1))
+                cv2.putText(panel, cam_name, (x0 + 5, 25), font, 0.6, (0, 255, 0), 2)
+                res_text = f"{frames[0].shape[1]}x{frames[0].shape[0]}"
+                cv2.putText(panel, res_text, (x0 + 5, display_h - 20), font, 0.5, (0, 255, 0), 1)
+
+            cv2.putText(panel, f"FPS: {fps_display:.1f}", (5, panel.shape[0] - 5),
+                        font, 0.55, (0, 255, 255), 2)
+
+            cv2.imshow(self.name, panel)
             cv2.waitKey(1)
 
 
@@ -286,10 +307,10 @@ class FrankaEnv(gym.Env):
 
         gripper_action = action[6] * self.action_scale[2]
 
-        # 诊断输出：每 30 帧打印 FrankaEnv 层级收到的动作量
+        # 诊断输出：每 100 帧打印 FrankaEnv 层级收到的动作量
         if not hasattr(self, '_step_count'):
             self._step_count = 0
-        if self._step_count % 30 == 0:
+        if self._step_count % 100 == 0:
             print(f"[FrankaEnv.step] 收到动作: xyz_delta=({xyz_delta[0]:+.4f}, {xyz_delta[1]:+.4f}, {xyz_delta[2]:+.4f}) "
                   f"| 缩放后=({xyz_delta[0]*self.action_scale[0]:+.4f}, {xyz_delta[1]*self.action_scale[0]:+.4f}, {xyz_delta[2]*self.action_scale[0]:+.4f}) "
                   f"| 目标位置: ({self.nextpos[0]:.4f}, {self.nextpos[1]:.4f}, {self.nextpos[2]:.4f})")

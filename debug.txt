@@ -1,0 +1,102 @@
+(hilserl) franka@franka:~/hil-serl-xbox$ python ./examples/record_teleop_dataset.py 
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+============================================================
+  Franka Xbox 遥操作数据集采集
+  任务: pick the object right to left
+  目标 episode 数: 30
+  控制频率: 10 Hz
+  相机帧率: 10 fps
+  复位关节角度: [0.0, -0.7853981633974483, 0.0, -2.356194490192345, 0.0, 1.5707963267948966, 0.7853981633974483]
+  输出目录: ./teleop_data/pick the object right to left
+============================================================
+  摇杆: 左=XY | 右Y=Z | LT/RT=夹爪
+  A (×): 保存+复位 | B (○): 丢弃+复位
+  X (□): 结束采集 | Y (△): 暂停/恢复
+============================================================
+Initialized Franka
+/home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Initialized gamepad: Xbox Series X Controller
+Gamepad controls:
+  5 button: Intervention
+  Left analog stick: Move in X-Y plane
+  Right analog stick (vertical): Move in Z axis
+  LT (Axis 2) : Open gripper (Linear)
+  RT (Axis 5) : Close gripper (Linear)
+  1/Circle button: Exit
+  3/Triangle button: End episode with SUCCESS
+  0/Cross button: End episode with FAILURE
+  2/Square button: Rerecord episode
+环境初始化完成。
+/home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/gymnasium/core.py:311: UserWarning: WARN: env.controller to get variables from other wrappers is deprecated and will be removed in v1.0, to get this variable you can do `env.unwrapped.controller` for environment variables or `env.get_wrapper_attr('controller')` that will search the reminding wrappers.
+  logger.warn(
+
+开始采集。操作手柄控制机械臂...
+
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.006 ly=+0.002 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (0.1956, -0.0037, 0.3476)
+QFontDatabase: Cannot find font directory /home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/cv2/qt/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory /home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/cv2/qt/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory /home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/cv2/qt/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory /home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/cv2/qt/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QFontDatabase: Cannot find font directory /home/franka/miniconda3/envs/hilserl/lib/python3.10/site-packages/cv2/qt/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+  [DEBUG] step 0: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.437 ly=+0.005 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.4369 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.4369, +0.0000) | 缩放后=(+0.0000, +0.0175, +0.0000) | 目标位置: (0.1956, -0.0209, 0.3476)
+  [DEBUG] step 50: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.025 ly=-0.016 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (0.1956, -0.0721, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.985 ly=+0.036 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.9848 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.9848, +0.0000) | 缩放后=(+0.0000, +0.0394, +0.0000) | 目标位置: (0.2334, 0.0358, 0.3476)
+  [DEBUG] step 100: 手柄动作量 dx=-1.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.021 ly=+1.000 ry=-0.002 | 下发动作: dx=-1.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(-1.0000, +0.0000, +0.0000) | 缩放后=(-0.0400, +0.0000, +0.0000) | 目标位置: (-0.6763, -0.0484, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.016 ly=-0.007 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (0.4303, -0.0590, 0.3476)
+  [DEBUG] step 150: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.060 ly=-1.000 ry=-0.002 | 下发动作: dx=+1.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+1.0000, +0.0000, +0.0000) | 缩放后=(+0.0400, +0.0000, +0.0000) | 目标位置: (1.4303, -0.0590, 0.3476)
+  [DEBUG] step 200: 手柄动作量 dx=+0.4044 dy=+1.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=+1.000 ly=-0.115 ry=-0.002 | 下发动作: dx=+0.1148 dy=+1.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.1148, +1.0000, +0.0000) | 缩放后=(+0.0046, +0.0400, +0.0000) | 目标位置: (2.0288, 0.4744, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=+1.000 ly=-0.112 ry=-0.002 | 下发动作: dx=+0.1118 dy=+1.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.1118, +1.0000, +0.0000) | 缩放后=(+0.0045, +0.0400, +0.0000) | 目标位置: (2.1632, 1.6744, 0.3476)
+  [DEBUG] step 250: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.963 ly=+0.506 ry=-0.002 | 下发动作: dx=-0.5056 dy=-0.9635 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(-0.5056, -0.9635, +0.0000) | 缩放后=(-0.0202, -0.0385, +0.0000) | 目标位置: (1.8508, 1.2514, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.007 ly=-0.035 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (1.6720, 1.0494, 0.3476)
+  [DEBUG] step 300: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=-1.000 ly=+0.275 ry=-0.002 | 下发动作: dx=-0.2752 dy=-1.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(-0.2752, -1.0000, +0.0000) | 缩放后=(-0.0110, -0.0400, +0.0000) | 目标位置: (1.4727, 0.4918, 0.3476)
+  [DEBUG] step 350: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.074 ly=-1.000 ry=-0.002 | 下发动作: dx=+1.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+1.0000, +0.0000, +0.0000) | 缩放后=(+0.0400, +0.0000, +0.0000) | 目标位置: (1.6024, 0.1098, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.001 ly=-0.024 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (2.1555, 0.1264, 0.3476)
+  [DEBUG] step 400: 手柄动作量 dx=+1.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=-0.024 ly=-1.000 ry=-0.002 | 下发动作: dx=+1.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+1.0000, +0.0000, +0.0000) | 缩放后=(+0.0400, +0.0000, +0.0000) | 目标位置: (3.1479, 0.1264, 0.3476)
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.041 ly=-0.017 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (3.4820, 0.1264, 0.3476)
+  [DEBUG] step 450: 手柄动作量 dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪=+0.0000
+[XboxTeleopWrapper] 摇杆原始值: lx=+0.007 ly=+0.019 ry=-0.002 | 下发动作: dx=+0.0000 dy=+0.0000 dz=+0.0000 | 夹爪: +0.000
+[FrankaEnv.step] 收到动作: xyz_delta=(+0.0000, +0.0000, +0.0000) | 缩放后=(+0.0000, +0.0000, +0.0000) | 目标位置: (3.4820, 0.1264, 0.3476)
+
+  达到最大步数 (500)，自动保存
+  ✓ Episode 000 已保存 (500 帧)
+^C
+用户手动中断。正在保存当前数据...
+
+采集结束。共保存 1 条 episode。
+数据目录: ./teleop_data/pick the object right to left
+QObject::killTimer: Timers cannot be stopped from another thread
+QObject::~QObject: Timers cannot be stopped from another thread

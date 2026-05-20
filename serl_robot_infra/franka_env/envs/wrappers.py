@@ -368,8 +368,8 @@ class XboxTeleopWrapper(gym.ActionWrapper):
         dx, dy, dz = self.controller.get_deltas()
         gripper_val = self.controller.gripper_command()
         expert_action = np.array([dx, dy, dz, 0, 0, 0, gripper_val], dtype=np.float32)
-        # 每 30 帧打印一次原始摇杆值和实际下发的动作
-        if getattr(self, '_action_count', 0) % 30 == 0:
+        # 每 100 帧打印一次原始摇杆值和实际下发的动作
+        if getattr(self, '_action_count', 0) % 100 == 0:
             print(f"[XboxTeleopWrapper] 摇杆原始值: lx={raw_lx:+.3f} ly={raw_ly:+.3f} ry={raw_ry:+.3f} | "
                   f"下发动作: dx={dx:+.4f} dy={dy:+.4f} dz={dz:+.4f} | 夹爪: {gripper_val:+.3f}")
         self._action_count = getattr(self, '_action_count', 0) + 1
