@@ -1,4 +1,5 @@
 """
+claude --resume b70f8306-93a7-43ad-a3e3-9cbf4c489730
 Franka Xbox 遥操作数据集采集脚本
 
 使用 Xbox 手柄控制 Franka 机械臂进行遥操作演示数据采集。
@@ -386,7 +387,7 @@ def main(_):
             episode_buf["tcp_pose"].append(state["tcp_pose"])
             episode_buf["joint_positions"].append(env.unwrapped.q.copy())
             episode_buf["joint_velocities"].append(env.unwrapped.dq.copy())
-            episode_buf["gripper_pos"].append(state["gripper_pos"])
+            episode_buf["gripper_pos"].append(state["gripper_pose"])
             episode_buf["tcp_force"].append(state["tcp_force"])
             episode_buf["tcp_torque"].append(state["tcp_torque"])
             episode_buf["action"].append(actual_action)
