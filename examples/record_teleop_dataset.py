@@ -344,8 +344,15 @@ def main(_):
         ep_tmp_dir = None
 
     # ---- 首次初始化 ----
-    joint_reset()
-    obs, _ = env.reset()
+    def do_episode_reset():
+        """关节复位 + 将 Cartesian 复位目标同步为当前 TCP 实际位姿 + 环境 reset"""
+        joint_reset()
+        env.unwrapped.update_currpos()
+        env.unwrapped.resetpos = env.unwrapped.currpos.copy()
+        time.sleep(0.3)
+        return env.reset()
+
+    obs, _ = do_episode_reset()
     start_episode()
 
     print("\n开始采集。操作手柄控制机械臂...\n")
@@ -408,16 +415,14 @@ def main(_):
                 if saved_count >= num_episodes:
                     print(f"\n  已采集 {saved_count} 条 episode，任务完成。")
                     break
-                joint_reset()
-                obs, _ = env.reset()
+                obs, _ = do_episode_reset()
                 start_episode()
                 continue
 
             if buttons["discard"]:
                 print("\n  B 键触发：丢弃 episode")
                 finish_episode(save=False)
-                joint_reset()
-                obs, _ = env.reset()
+                obs, _ = do_episode_reset()
                 start_episode()
                 continue
 
@@ -427,8 +432,7 @@ def main(_):
                 finish_episode(save=True)
                 if saved_count >= num_episodes:
                     break
-                joint_reset()
-                obs, _ = env.reset()
+                obs, _ = do_episode_reset()
                 start_episode()
 
     except KeyboardInterrupt:
